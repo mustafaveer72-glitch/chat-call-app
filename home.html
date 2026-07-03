@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Home - Chat App</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial;
+    background:#0b1220;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    text-align:center;
+}
+
+.card{
+    background:#111827;
+    padding:30px;
+    border-radius:15px;
+    width:300px;
+}
+
+button{
+    padding:12px 20px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    background:#22c55e;
+    color:white;
+    cursor:pointer;
+}
+button:hover{
+    background:#16a34a;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+    <h1>📞 Chat & Call App</h1>
+    <p>Connect with friends in real time</p>
+
+    <button onclick="goApp()">Start App</button>
+</div>
+
+<script>
+function goApp(){
+    window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

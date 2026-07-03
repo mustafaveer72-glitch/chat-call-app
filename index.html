@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Chat + Call App</title>
+<script src="/socket.io/socket.io.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial;
+    background:#0b1220;
+    color:white;
+    display:flex;
+    height:100vh;
+}
+
+#left{
+    width:30%;
+    background:#111827;
+    padding:15px;
+    overflow:auto;
+}
+
+.user{
+    padding:10px;
+    background:#1f2937;
+    margin:8px 0;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+#right{
+    flex:1;
+    padding:20px;
+    text-align:center;
+}
+
+input,button{
+    padding:10px;
+    margin:5px;
+    border:none;
+    border-radius:6px;
+}
+
+button{
+    background:#22c55e;
+    color:white;
+    cursor:pointer;
+}
+
+#chatBox{
+    margin-top:15px;
+    height:250px;
+    overflow:auto;
+    background:#111827;
+    padding:10px;
+    border-radius:10px;
+    text-align:left;
+}
+
+.msg{
+    padding:6px;
+    margin:5px 0;
+    background:#1f2937;
+    border-radius:6px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- USERS -->
+<div id="left">
+    <h3>🟢 Online Users</h3>
+    <div id="users"></div>
+</div>
+
+<!-- APP -->
+<div id="right">
+
+<h2>💬 Chat + Call App</h2>
+
+<input id="name" placeholder="Username">
+<button onclick="register()">Join</button>
+
+<p id="status"></p>
+
+<hr>
+
+<input id="to" placeholder="Select user">
+<button onclick="callUser()">Call</button>
+
+<!-- CHAT -->
+<h3>💬 Messages</h3>
+
+<div id="chatBox"></div>
+
+<input id="msg" placeholder="Message">
+<button onclick="sendMsg()">Send</button>
+
+</div>
+
+<script>
+const socket = io();
+
+let myName = "";
+
+/* CONNECT */
+socket.on("connect", ()=>{
+    document.getElementById("status").innerText = "Connected ✔";
+});
+
+/* USERS LIST */
+socket.on("users-list", (users)=>{
+    const box = document.getElementById("users");
+    box.innerHTML = "";
+
+    users.forEach(u=>{
+        if(u !== myName){
+            box.innerHTML += `
+            <div class="user" onclick="selectUser('${u}')">
+                📱 ${u}
+            </div>`;
+        }
+    });
+});
+
+/* SELECT USER */
+function selectUser(u){
+    document.getElementById("to").value = u;
+}
+
+/* REGISTER */
+function register(){
+    myName = document.getElementById("name").value;
+    socket.emit("register-user", myName);
+}
+
+/* SEND MESSAGE (FIXED) */
+function sendMsg(){
+
+    const to = document.getElementById("to").value;
+    const msg = document.getElementById("msg").value;
+
+    if(!to || !msg) return;
+
+    socket.emit("send-message", {
+        from: myName,
+        to,
+        message: msg
+    });
+
+    addMsg("You: " + msg);
+    document.getElementById("msg").value = "";
+}
+
+/* RECEIVE MESSAGE */
+socket.on("receive-message", (data)=>{
+    addMsg(data.from + ": " + data.message);
+});
+
+/* UI */
+function addMsg(text){
+    const box = document.getElementById("chatBox");
+    box.innerHTML += `<div class="msg">${text}</div>`;
+    box.scrollTop = box.scrollHeight;
+}
+
+/* SIMPLE CALL */
+function callUser(){
+    const to = document.getElementById("to").value;
+    if(!to) return alert("Select user");
+
+    socket.emit("call-user", {
+        from: myName,
+        to
+    });
+
+    alert("Calling " + to);
+}
+</script>
+
+</body>
+</html>
